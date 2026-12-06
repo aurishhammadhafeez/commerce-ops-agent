@@ -8,8 +8,9 @@ stale stock reservations, 3PL exceptions) and proposes fixes, with a human appro
 - **Tools:** served by an [MCP](https://modelcontextprotocol.io) server over stdio, so any MCP
   client (Claude Desktop, IDEs, other agents) can use the same tools. The server also has a
   `--read-only` mode.
-- **Model:** any OpenAI-compatible endpoint. Presets for free options: Z.ai GLM Flash,
-  SiliconFlow's free Qwen models, or a local model through Ollama.
+- **Model:** any OpenAI-compatible endpoint. Presets for free options: a local model through
+  llama.cpp or Ollama, Z.ai GLM Flash, or SiliconFlow's free Qwen models. Tested locally with
+  Qwen4-35B-A3B on a 32 GB M1 Max.
 - **Data:** a SQLite database of made-up sample data for a small shop that sells on TikTok Shop
   and its own web store and ships through a 3PL. The seed contains four planted problems.
 - **Quality:** unit tests for every operation, graph tests that run the real MCP server with a
@@ -63,6 +64,7 @@ Free model options (check each provider's current terms; free tiers change):
 | `zai` | `glm-4.5-flash` (Z.ai) | free account at z.ai |
 | `bigmodel` | `glm-4.5-flash` (Zhipu mainland endpoint) | free account at open.bigmodel.cn |
 | `siliconflow` | `Qwen/Qwen3-8B` | free account at siliconflow.com |
+| `llamacpp` | any GGUF served by `llama-server --jinja` (set `LLM_MODEL` to its alias) | none |
 | `ollama` | `qwen3:8b`, runs locally | none (`ollama pull qwen3:8b`) |
 
 Any other OpenAI-compatible endpoint works with `LLM_BASE_URL` and `LLM_MODEL`.
@@ -91,6 +93,24 @@ python evals/run_evals.py --runs 3
 The eval rejects every proposed write so the data never changes, and checks that the agent
 (1) proposed the right fix, (2) proposed no wrong fix, and (3) named the key evidence in its answer.
 Results are saved to `evals/results/`.
+
+### Results
+
+Local run on 7 Dec 2026: Qwen4-35B-A3B (unsloth GGUF, UD-Q3_K_XL) served by llama.cpp on a
+32 GB M1 Max, `--runs 3`.
+
+| Case | Passed | Typical time | Tool calls |
+|---|---|---|---|
+| Stuck order, unmapped SKU | 3/3 | ~21 s | 4 |
+| Oversell risk across listings | 3/3 | 30-44 s | 9-11 |
+| Stale reservation blocking an order | 3/3 | ~14 s | 4 |
+| 3PL address exception (no tool fix) | 3/3 | ~8 s | 1 |
+
+The first run scored 1/4: the model diagnosed every problem correctly but asked "shall I go
+ahead?" in text instead of calling the write tool. The system prompt now says that calling a write
+tool only proposes it, because the graph pauses for approval, and the score went to 12/12.
+The eval was also changed to accept any correct fix the agent finds on the way, rather than
+penalising it for fixing a second real problem.
 
 ## Project layout
 

@@ -28,6 +28,9 @@ PRESETS: dict[str, Preset] = {
     "siliconflow": Preset("https://api.siliconflow.com/v1", "Qwen/Qwen3-8B"),
     # Local model through Ollama's OpenAI-compatible API. Free, runs on your machine.
     "ollama": Preset("http://localhost:11434/v1", "qwen3:8b", needs_key=False),
+    # Local model through llama.cpp's llama-server (start it with --jinja so tool calls work).
+    # Set LLM_MODEL to the server's --alias if it differs.
+    "llamacpp": Preset("http://127.0.0.1:8080/v1", "local-model", needs_key=False),
 }
 
 

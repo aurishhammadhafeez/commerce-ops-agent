@@ -15,7 +15,7 @@ from mcp.server.fastmcp import FastMCP
 from . import ops
 from .db import DEFAULT_DB, connect
 
-mcp = FastMCP("commerce-ops")
+mcp = FastMCP("commerce-ops", log_level="WARNING")
 
 
 def _conn():
