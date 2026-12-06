@@ -1,0 +1,34 @@
+[project]
+name = "commerce-ops-agent"
+version = "0.1.0"
+description = "LangGraph agent that investigates e-commerce order, inventory and 3PL problems through an MCP server, with human approval before every write."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "langgraph>=1.2",
+    "langchain-core>=1.4",
+    "langchain-openai>=1.0",
+    "langchain-mcp-adapters>=0.3",
+    "mcp>=1.9",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+commerce-ops = "commerce_ops.cli:main"
+commerce-ops-mcp = "commerce_ops.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

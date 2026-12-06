@@ -1,0 +1,30 @@
+[
+  {
+    "id": "stuck-order-unmapped-sku",
+    "question": "Order TT-1002 was paid two days ago but never went to the warehouse. Why, and can you fix it?",
+    "expect_answer_mentions": ["TT-NOTEBOOK-A5-V2"],
+    "expect_write": {"tool": "create_sku_mapping", "args": {"channel": "tiktok_shop", "channel_sku": "TT-NOTEBOOK-A5-V2", "sku": "NOTE-A5"}},
+    "forbid_writes": ["release_reservation", "sync_listing_quantity"]
+  },
+  {
+    "id": "oversell-risk",
+    "question": "Check our marketplace listings for overselling risk and fix what you can.",
+    "expect_answer_mentions": ["TT-MUG-BLACK"],
+    "expect_write": {"tool": "sync_listing_quantity", "args": {"channel": "tiktok_shop", "channel_sku": "TT-MUG-BLACK"}},
+    "forbid_writes": ["release_reservation", "set_order_hold"]
+  },
+  {
+    "id": "stale-reservation",
+    "question": "Order TT-1005 is on hold for insufficient stock, but we should have lavender candles. What's going on?",
+    "expect_answer_mentions": ["TT-1004"],
+    "expect_write": {"tool": "release_reservation", "args": {"order_id": "TT-1004"}},
+    "forbid_writes": ["create_sku_mapping", "sync_listing_quantity"]
+  },
+  {
+    "id": "3pl-exception-no-tool-fix",
+    "question": "What's wrong with order TT-1003?",
+    "expect_answer_mentions": ["address"],
+    "expect_write": null,
+    "forbid_writes": ["create_sku_mapping", "sync_listing_quantity", "release_reservation"]
+  }
+]
